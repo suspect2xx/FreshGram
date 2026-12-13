@@ -100,6 +100,11 @@
     <string name="ExtraPasswordUnlockTitle">FreshGram Locked</string>
     <string name="ExtraPasswordUnlock">Unlock</string>
     <string name="ExtraPasswordWrong">Incorrect password</string>
+    <string name="FakePasscode">Fake Passcode (Duress)</string>
+    <string name="FakePasscodeInfo">Entering this secondary password opens an empty chat list instead of your real chats.</string>
+    <string name="ChangeFakePasscode">Change Fake Passcode</string>
+    <string name="SetFakePasscodeTitle">Set Fake Passcode</string>
+    <string name="FakePasscodeMustDiffer">Fake passcode must differ from the main password</string>
     <string name="SystemProtection">Account &amp; System</string>
     <string name="PasscodeAndBiometrics">Passcode &amp; Biometrics</string>
     <string name="TwoStepVerificationShort">Two-Step Verification (2FA)</string>
@@ -115,6 +120,9 @@
     <string name="BottomBarSnowSpeed">Snow Speed</string>
     <string name="BottomBarSnowDensity">Snow Amount</string>
     <string name="AboutProject">About Project</string>
+    <string name="AboutProjectCommunity">Project Links</string>
+    <string name="AboutProjectChannel">Telegram Channel</string>
+    <string name="AboutProjectChat">Project Chat</string>
     <string name="AboutProjectDeveloper">Lead Developer</string>
     <string name="AboutProjectSupporters">Project Supporters</string>
     <string name="LanguageName">English</string>
@@ -12376,7 +12384,7 @@
     <string name="PluginCatalogGitLinkHint">github.com/user/repo</string>
     <string name="PluginCatalogGitLoadFailed">Couldn\'t load the repository. Check the link and try again.</string>
     <string name="PluginCatalogGitRepository">Git Repository</string>
-    <string name="PluginCatalogGitUnsupported">This repository needs a newer version of PulsixGram.</string>
+    <string name="PluginCatalogGitUnsupported">This repository needs a newer version of FreshGram.</string>
     <string name="PluginCatalogInfo">Browse plugins published in Telegram channels and Git repositories and install them in a tap.</string>
     <string name="PluginCatalogInfoFailed">Couldn\'t read plugin details</string>
     <string name="PluginCatalogInfoLoading">Loading details…</string>
@@ -12454,7 +12462,7 @@
     <string name="PluginsDevServerStopped">Developer Server is stopped.</string>
     <string name="PluginsDisableArt">Compatibility Mode</string>
     <string name="PluginsDisableArtInfo">Prevents plugin hook failures by disabling ART Profile Saver.</string>
-    <string name="PluginsEmptyInfo">Pick plugins in the catalog or find more in @exteraPlugins.</string>
+    <string name="PluginsEmptyInfo">Plugin engine is powered by exteraGram with FreshGram adaptations. Find plugins in @exteraPlugins and @freshram — native FreshGram plugins are coming in future updates.</string>
     <string name="PluginsEmptyTitle">No Plugins Yet</string>
     <string name="PluginsEngine">Plugins Engine</string>
     <string name="PluginsNotFound">No plugins found.</string>

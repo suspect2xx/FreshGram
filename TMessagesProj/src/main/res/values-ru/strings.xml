@@ -101,6 +101,11 @@
     <string name="ExtraPasswordUnlockTitle">FreshGram заблокирован</string>
     <string name="ExtraPasswordUnlock">Разблокировать</string>
     <string name="ExtraPasswordWrong">Неверный пароль</string>
+    <string name="FakePasscode">Ложный код-пароль (Duress)</string>
+    <string name="FakePasscodeInfo">При вводе второго пароля открывается пустой список чатов вместо ваших переписок.</string>
+    <string name="ChangeFakePasscode">Сменить ложный пароль</string>
+    <string name="SetFakePasscodeTitle">Установить ложный пароль</string>
+    <string name="FakePasscodeMustDiffer">Ложный пароль должен отличаться от основного</string>
     <string name="SystemProtection">Защита аккаунта</string>
     <string name="PasscodeAndBiometrics">Код-пароль и биометрия</string>
     <string name="TwoStepVerificationShort">Облачный пароль (2FA)</string>
@@ -116,6 +121,9 @@
     <string name="BottomBarSnowSpeed">Скорость снега</string>
     <string name="BottomBarSnowDensity">Интенсивность снега</string>
     <string name="AboutProject">О проекте</string>
+    <string name="AboutProjectCommunity">Сообщество</string>
+    <string name="AboutProjectChannel">Telegram-канал</string>
+    <string name="AboutProjectChat">Чат проекта</string>
     <string name="AboutProjectDeveloper">Ведущий разработчик</string>
     <string name="AboutProjectSupporters">Поддержали проект</string>
     <string name="LanguageName">Русский</string>
@@ -465,7 +473,7 @@
     <string name="PluginCatalogGitLinkHint">github.com/user/repo</string>
     <string name="PluginCatalogGitLoadFailed">Не удалось загрузить репозиторий. Проверьте ссылку и попробуйте ещё раз.</string>
     <string name="PluginCatalogGitRepository">Git-репозиторий</string>
-    <string name="PluginCatalogGitUnsupported">Для этого репозитория нужна более новая версия PulsixGram.</string>
+    <string name="PluginCatalogGitUnsupported">Для этого репозитория нужна более новая версия FreshGram.</string>
     <string name="PluginCatalogInfo">Плагины из Telegram-каналов и Git-репозиториев — смотрите и устанавливайте в одно касание.</string>
     <string name="PluginCatalogInfoFailed">Не удалось прочитать сведения</string>
     <string name="PluginCatalogInfoLoading">Загрузка сведений…</string>
@@ -543,7 +551,7 @@
     <string name="PluginsDevServerStopped">Developer Server остановлен.</string>
     <string name="PluginsDisableArt">Режим совместимости</string>
     <string name="PluginsDisableArtInfo">Отключает ART Profile Saver для предотвращения сбоев хуков плагинов.</string>
-    <string name="PluginsEmptyInfo">Выберите плагины в каталоге или найдите больше в @exteraPlugins.</string>
+    <string name="PluginsEmptyInfo">Система плагинов основана на exteraGram и частично доработана нами. Плагины можно найти в @exteraPlugins и @freshram — в будущем появятся и собственные плагины FreshGram.</string>
     <string name="PluginsEmptyTitle">Плагинов пока нет</string>
     <string name="PluginsEngine">Система плагинов</string>
     <string name="PluginsNotFound">Плагины не найдены.</string>

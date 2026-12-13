@@ -11182,6 +11182,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @NonNull
     public ArrayList<TLRPC.Dialog> getDialogsArray(int currentAccount, int dialogsType, int folderId, boolean frozen) {
+        if (org.telegram.messenger.FreshGramConfig.fakePasscodeActive) {
+            return new ArrayList<>();
+        }
         if (frozen && frozenDialogsList != null) {
             return frozenDialogsList;
         }

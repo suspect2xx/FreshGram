@@ -18,6 +18,8 @@ public final class FreshGramConfig {
     private static final String CONFIG_NAME = "freshgramconfig";
 
     public static final String LEAD_DEVELOPER = "LoadLibraly";
+    public static final String PROJECT_CHANNEL = "freshram";
+    public static final String PROJECT_CHAT = "FreshRamChat";
     public static final List<Supporter> SUPPORTERS = Collections.unmodifiableList(Arrays.asList(
             new Supporter("Stint11", "самый главный фембой")
     ));
@@ -81,6 +83,9 @@ public final class FreshGramConfig {
     public static final Prefs.BoolPref extraLockEnabled = new Prefs.BoolPref("extraLockEnabled", false);
     public static final Prefs.StringPref extraLockHash = new Prefs.StringPref("extraLockHash", "");
     public static final Prefs.BoolPref extraLockOnResume = new Prefs.BoolPref("extraLockOnResume", true);
+    public static final Prefs.BoolPref fakePasscodeEnabled = new Prefs.BoolPref("fakePasscodeEnabled", false);
+    public static final Prefs.StringPref fakePasscodeHash = new Prefs.StringPref("fakePasscodeHash", "");
+    public static volatile boolean fakePasscodeActive = false;
 
     // FreshGram: bottom navigation pill customization
     public static final Prefs.BoolPref bottomBarTransparent = new Prefs.BoolPref("bottomBarTransparent", true);
@@ -263,6 +268,14 @@ public final class FreshGramConfig {
 
     public static boolean verifyExtraPin(String pin) {
         final String saved = extraLockHash.get();
+        return saved != null && !saved.isEmpty() && saved.equals(hashPin(pin));
+    }
+
+    public static boolean verifyFakePin(String pin) {
+        if (!fakePasscodeEnabled.get()) {
+            return false;
+        }
+        final String saved = fakePasscodeHash.get();
         return saved != null && !saved.isEmpty() && saved.equals(hashPin(pin));
     }
 

@@ -27,6 +27,8 @@ public class FreshGramSecurityActivity extends FreshGramBasePreferencesActivity 
     private static final int ITEM_EXTRA_LOCK = 1;
     private static final int ITEM_CHANGE_EXTRA_LOCK = 2;
     private static final int ITEM_LOCK_ON_BG = 3;
+    private static final int ITEM_FAKE_PASSCODE = 9;
+    private static final int ITEM_CHANGE_FAKE_PASSCODE = 10;
     private static final int ITEM_DISABLE_SCREENSHOTS = 4;
     private static final int ITEM_HIDE_PHONE = 5;
     private static final int ITEM_PASSCODE = 6;
@@ -59,6 +61,13 @@ public class FreshGramSecurityActivity extends FreshGramBasePreferencesActivity 
         if (FreshGramConfig.extraLockEnabled.get()) {
             items.add(UItem.asButton(ITEM_CHANGE_EXTRA_LOCK, getString(R.string.ChangeExtraLockPassword)));
             items.add(switchItem(ITEM_LOCK_ON_BG, R.string.LockOnBackground, FreshGramConfig.extraLockOnResume.get()));
+
+            final UItem fakePasscode = switchItem(ITEM_FAKE_PASSCODE, R.string.FakePasscode, FreshGramConfig.fakePasscodeEnabled.get());
+            fakePasscode.subtext = getString(R.string.FakePasscodeInfo);
+            items.add(fakePasscode);
+            if (FreshGramConfig.fakePasscodeEnabled.get()) {
+                items.add(UItem.asButton(ITEM_CHANGE_FAKE_PASSCODE, getString(R.string.ChangeFakePasscode)));
+            }
         }
 
         final UItem screenshots = switchItem(ITEM_DISABLE_SCREENSHOTS, R.string.DisableScreenshots, FreshGramConfig.disableScreenshots.get());
@@ -81,13 +90,26 @@ public class FreshGramSecurityActivity extends FreshGramBasePreferencesActivity 
             case ITEM_EXTRA_LOCK:
                 if (FreshGramConfig.extraLockEnabled.get()) {
                     FreshGramConfig.extraLockEnabled.set(false);
+                    FreshGramConfig.fakePasscodeActive = false;
                     refresh();
                 } else {
-                    showSetPasswordDialog(true);
+                    showSetPasswordDialog(true, false);
                 }
                 break;
             case ITEM_CHANGE_EXTRA_LOCK:
-                showSetPasswordDialog(false);
+                showSetPasswordDialog(false, false);
+                break;
+            case ITEM_FAKE_PASSCODE:
+                if (FreshGramConfig.fakePasscodeEnabled.get()) {
+                    FreshGramConfig.fakePasscodeEnabled.set(false);
+                    FreshGramConfig.fakePasscodeActive = false;
+                    refresh();
+                } else {
+                    showSetPasswordDialog(true, true);
+                }
+                break;
+            case ITEM_CHANGE_FAKE_PASSCODE:
+                showSetPasswordDialog(false, true);
                 break;
             case ITEM_LOCK_ON_BG:
                 FreshGramConfig.extraLockOnResume.set(!FreshGramConfig.extraLockOnResume.get());
@@ -119,7 +141,7 @@ public class FreshGramSecurityActivity extends FreshGramBasePreferencesActivity 
         }
     }
 
-    private void showSetPasswordDialog(boolean enableOnSave) {
+    private void showSetPasswordDialog(boolean enableOnSave, boolean isFake) {
         if (getParentActivity() == null) {
             return;
         }
@@ -146,7 +168,7 @@ public class FreshGramSecurityActivity extends FreshGramBasePreferencesActivity 
         container.addView(pass2, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 44));
 
         final AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-        builder.setTitle(getString(R.string.SetExtraPasswordTitle));
+        builder.setTitle(getString(isFake ? R.string.SetFakePasscodeTitle : R.string.SetExtraPasswordTitle));
         builder.setView(container);
         builder.setPositiveButton(getString(R.string.Done), null);
         builder.setNegativeButton(getString(R.string.Cancel), null);
@@ -165,11 +187,28 @@ public class FreshGramSecurityActivity extends FreshGramBasePreferencesActivity 
                 BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.ExtraPasswordMismatch)).show();
                 return;
             }
-            FreshGramConfig.extraLockHash.set(FreshGramConfig.hashPin(p1));
-            if (enableOnSave) {
-                FreshGramConfig.extraLockEnabled.set(true);
+            if (isFake && FreshGramConfig.verifyExtraPin(p1)) {
+                AndroidUtilities.shakeView(pass1);
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.FakePasscodeMustDiffer)).show();
+                return;
             }
-            LaunchActivity.markExtraLockUnlocked();
+            if (!isFake && FreshGramConfig.verifyFakePin(p1)) {
+                AndroidUtilities.shakeView(pass1);
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.FakePasscodeMustDiffer)).show();
+                return;
+            }
+            if (isFake) {
+                FreshGramConfig.fakePasscodeHash.set(FreshGramConfig.hashPin(p1));
+                if (enableOnSave) {
+                    FreshGramConfig.fakePasscodeEnabled.set(true);
+                }
+            } else {
+                FreshGramConfig.extraLockHash.set(FreshGramConfig.hashPin(p1));
+                if (enableOnSave) {
+                    FreshGramConfig.extraLockEnabled.set(true);
+                }
+                LaunchActivity.markExtraLockUnlocked();
+            }
             dialog.dismiss();
             refresh();
         });

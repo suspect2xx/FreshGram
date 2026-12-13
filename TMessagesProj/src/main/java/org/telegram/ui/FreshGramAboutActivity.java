@@ -23,6 +23,8 @@ import java.util.ArrayList;
 public class FreshGramAboutActivity extends BaseFragment {
 
     private static final int ITEM_LEAD_DEVELOPER = 1;
+    private static final int ITEM_PROJECT_CHANNEL = 2;
+    private static final int ITEM_PROJECT_CHAT = 3;
     private static final int SUPPORTER_ID_BASE = 100;
 
     private UniversalRecyclerView listView;
@@ -62,6 +64,10 @@ public class FreshGramAboutActivity extends BaseFragment {
         items.add(UItem.asHeader(getString(R.string.AppName)));
         items.add(UItem.asShadow(getString(R.string.FreshGramAboutInfo)));
 
+        items.add(UItem.asHeader(getString(R.string.AboutProjectCommunity)));
+        items.add(UItem.asButton(ITEM_PROJECT_CHANNEL, getString(R.string.AboutProjectChannel), "@" + FreshGramConfig.PROJECT_CHANNEL));
+        items.add(UItem.asButton(ITEM_PROJECT_CHAT, getString(R.string.AboutProjectChat), "@" + FreshGramConfig.PROJECT_CHAT));
+
         items.add(UItem.asHeader(getString(R.string.AboutProjectDeveloper)));
         items.add(UItem.asButton(ITEM_LEAD_DEVELOPER, "@" + FreshGramConfig.LEAD_DEVELOPER));
 
@@ -79,6 +85,10 @@ public class FreshGramAboutActivity extends BaseFragment {
     private void onClick(UItem item, View view, int position, float x, float y) {
         if (item.id == ITEM_LEAD_DEVELOPER) {
             getMessagesController().openByUserName(FreshGramConfig.LEAD_DEVELOPER, this, 1);
+        } else if (item.id == ITEM_PROJECT_CHANNEL) {
+            getMessagesController().openByUserName(FreshGramConfig.PROJECT_CHANNEL, this, 1);
+        } else if (item.id == ITEM_PROJECT_CHAT) {
+            getMessagesController().openByUserName(FreshGramConfig.PROJECT_CHAT, this, 1);
         } else if (item.id >= SUPPORTER_ID_BASE) {
             final int index = item.id - SUPPORTER_ID_BASE;
             if (index >= 0 && index < FreshGramConfig.SUPPORTERS.size()) {

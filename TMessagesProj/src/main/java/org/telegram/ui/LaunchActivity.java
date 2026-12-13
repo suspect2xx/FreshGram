@@ -6929,6 +6929,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         );
         if (org.telegram.messenger.FreshGramConfig.extraLockOnResume.get()) {
             extraLockUnlocked = false;
+            org.telegram.messenger.FreshGramConfig.fakePasscodeActive = false;
         }
         isResumed = false;
         WidgetMedia.onAppPaused(true);
@@ -7293,10 +7294,17 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         extraLockDialog.show();
         extraLockDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             final String entered = input.getText() != null ? input.getText().toString() : "";
-            if (org.telegram.messenger.FreshGramConfig.verifyExtraPin(entered)) {
+            final boolean mainPin = org.telegram.messenger.FreshGramConfig.verifyExtraPin(entered);
+            final boolean fakePin = !mainPin && org.telegram.messenger.FreshGramConfig.verifyFakePin(entered);
+            if (mainPin || fakePin) {
+                org.telegram.messenger.FreshGramConfig.fakePasscodeActive = fakePin;
                 extraLockUnlocked = true;
                 extraLockDialog.dismiss();
                 extraLockDialog = null;
+                NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.dialogsNeedReload);
+                if (actionBarLayout != null) {
+                    actionBarLayout.rebuildAllFragmentViews(false, false);
+                }
             } else {
                 input.setText("");
                 input.setError(getString(R.string.ExtraPasswordWrong));
