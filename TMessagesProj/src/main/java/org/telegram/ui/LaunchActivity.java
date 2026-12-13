@@ -7276,15 +7276,15 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         input.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 16);
         input.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
         input.setHintTextColor(Theme.getColor(Theme.key_dialogTextHint));
-        input.setHint(getString(R.string.EnterExtraPasswordHint));
+        input.setHint(LocaleController.getString(R.string.EnterExtraPasswordHint));
         input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
         input.setSingleLine(true);
         container.addView(input, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 44));
 
         final AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(getString(R.string.ExtraPasswordUnlockTitle));
+        builder.setTitle(LocaleController.getString(R.string.ExtraPasswordUnlockTitle));
         builder.setView(container);
-        builder.setPositiveButton(getString(R.string.ExtraPasswordUnlock), null);
+        builder.setPositiveButton(LocaleController.getString(R.string.ExtraPasswordUnlock), null);
         extraLockDialog = builder.create();
         extraLockDialog.setCancelable(false);
         extraLockDialog.setCanceledOnTouchOutside(false);
@@ -7307,7 +7307,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 }
             } else {
                 input.setText("");
-                input.setError(getString(R.string.ExtraPasswordWrong));
+                input.setError(LocaleController.getString(R.string.ExtraPasswordWrong));
                 AndroidUtilities.shakeView(input);
             }
         });
