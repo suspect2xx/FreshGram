@@ -1,0 +1,6 @@
+# Скопируйте этот файл в local.properties и заполните своими данными.
+# Получить APP_ID и APP_HASH можно на https://my.telegram.org/apps
+
+sdk.dir=C\:\\Android\\Sdk
+APP_ID=0
+APP_HASH=your_app_hash_here
