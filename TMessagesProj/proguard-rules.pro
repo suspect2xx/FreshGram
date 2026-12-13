@@ -94,6 +94,20 @@
 -keep class ru.noties.jlatexmath.** { *; }
 -dontwarn org.scilab.forge.jlatexmath.**
 
+# AdBlock JNI classes & data models constructed from libetgadblock.so
+-keep class com.exteragram.messenger.adblock.** { *; }
+-keep class org.telegram.messenger.adblock.** { *; }
+
+# PulsixGram / Python plugin engine & Chaquopy reflection targets
+-keep class com.pulsixgram.messenger.** { *; }
+-keep class com.chaquo.python.** { *; }
+-dontwarn com.chaquo.python.**
+
+# FreshGram config & update checker
+-keep class org.telegram.messenger.FreshGramConfig { *; }
+-keep class org.telegram.messenger.FreshGramConfig$** { *; }
+-keep class org.telegram.messenger.FreshGramUpdateChecker { *; }
+
 # Use -keep to explicitly keep any other classes shrinking would remove
 #-dontoptimize
 #-dontobfuscate
