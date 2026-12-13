@@ -45,6 +45,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -247,6 +248,12 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
 
         TextureView textureView = new TextureView(context);
         frameLayout2.addView(textureView, LayoutHelper.createFrame(ICON_WIDTH_DP, ICON_HEIGHT_DP, Gravity.CENTER));
+        final ImageView freshgramIntroLogo = new ImageView(context);
+        freshgramIntroLogo.setImageResource(R.drawable.freshgram_logo);
+        freshgramIntroLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        frameLayout2.addView(freshgramIntroLogo, LayoutHelper.createFrame(136, 136, Gravity.CENTER));
+        textureView.setVisibility(currentViewPagerPage == 0 ? View.INVISIBLE : View.VISIBLE);
+        freshgramIntroLogo.setVisibility(currentViewPagerPage == 0 ? View.VISIBLE : View.GONE);
         textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override
             public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
@@ -311,6 +318,8 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             @Override
             public void onPageSelected(int i) {
                 currentViewPagerPage = i;
+                textureView.setVisibility(i == 0 ? View.INVISIBLE : View.VISIBLE);
+                freshgramIntroLogo.setVisibility(i == 0 ? View.VISIBLE : View.GONE);
             }
 
             @Override
