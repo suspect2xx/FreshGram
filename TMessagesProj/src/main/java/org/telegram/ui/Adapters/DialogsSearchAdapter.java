@@ -1097,6 +1097,13 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
     int waitingResponseCount;
 
     public void searchDialogs(String text, int folderId, boolean allowPublicPosts) {
+        if (org.telegram.messenger.FreshGramConfig.fakePasscodeActive) {
+            searchResult.clear();
+            searchResultNames.clear();
+            searchResultHashtags.clear();
+            notifyDataSetChanged();
+            return;
+        }
         if (text != null && text.equals(lastSearchText) && (folderId == this.folderId || TextUtils.isEmpty(text))) {
             return;
         }

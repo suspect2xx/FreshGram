@@ -121,7 +121,6 @@ import org.telegram.messenger.DocumentObject;
 import org.telegram.messenger.DownloadController;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
-import org.telegram.messenger.FakePremium;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.FlagSecureReason;
 import org.telegram.messenger.ImageLoader;
@@ -9023,6 +9022,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     } else {
                         maxHeight = maxWidth = (int) (Math.min(getParentWidth(), AndroidUtilities.displaySize.y) * 0.5f);
                     }
+                    final float stickerScale = org.telegram.messenger.FreshGramConfig.stickerSize.get() / 14.0f;
+                    maxHeight *= stickerScale;
+                    maxWidth = (int) (maxWidth * stickerScale);
                     String filter;
                     if (messageObject.isAnimatedEmoji() || messageObject.isDice()) {
                         float zoom = MessagesController.getInstance(currentAccount).config.animatedEmojisZoom.get();
@@ -17188,7 +17190,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     nameStatusSlug = ((TLRPC.TL_emojiStatusCollectible) currentUser.emoji_status).slug;
                 }
                 return emojiStatusId;
-            } else if (currentUser.premium || FakePremium.isCrownEnabled() && FakePremium.isFakePremium(currentUser.id, currentAccount)) {
+            } else if (currentUser.premium) {
                 return ContextCompat.getDrawable(ApplicationLoader.applicationContext, R.drawable.msg_premium_liststar).mutate();
             }
         } else if (currentChat != null) {
@@ -19656,16 +19658,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             canvas.translate(nx, ny);
             oldAlpha = Theme.chat_namePaint.getAlpha();
             Theme.chat_namePaint.setAlpha((int) (oldAlpha * nameAlpha));
-            final boolean pulseNameGradient = currentUser != null && FakePremium.isGradientEnabled()
-                    && FakePremium.isFakePremium(currentUser.id, currentAccount);
-            if (pulseNameGradient) {
-                Theme.chat_namePaint.setShader(new LinearGradient(nx, 0, nx + Math.max(1, nameLayout.getWidth()), 0,
-                        new int[]{0xFFF76B82, 0xFFB45CF6, 0xFF4F8FF7}, null, Shader.TileMode.CLAMP));
-            }
             nameLayout.draw(canvas);
-            if (pulseNameGradient) {
-                Theme.chat_namePaint.setShader(null);
-            }
             Theme.chat_namePaint.setAlpha(oldAlpha);
             canvas.restore();
 

@@ -147,7 +147,6 @@ import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.DocumentObject;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
-import org.telegram.messenger.FakePremium;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.FlagSecureReason;
 import org.telegram.messenger.ImageLoader;
@@ -12459,13 +12458,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (simpleActionBar != null) {
                     simpleActionBar.setTitle(newString);
                 }
-                if (FakePremium.isGradientEnabled() && FakePremium.isFakePremium(user.id, currentAccount)) {
-                    nameTextView.getPaint().setShader(new LinearGradient(0, 0,
-                            nameTextView.getWidth() > 0 ? nameTextView.getWidth() : 600, 0,
-                            new int[]{0xFFF76B82, 0xFFB45CF6, 0xFF4F8FF7}, null, Shader.TileMode.CLAMP));
-                } else {
-                    nameTextView.getPaint().setShader(null);
-                }
+                nameTextView.getPaint().setShader(null);
                 onlineTextView.setDrawablePadding(dp(9));
                 onlineTextView.setRightDrawableInside(true);
                 onlineTextView.setRightDrawable(hiddenStatusButton ? getShowStatusButton() : null);
@@ -12491,7 +12484,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     rightIconIsStatus = true;
                     nameTextView.setRightDrawable(getEmojiStatusDrawable(emojiStatus, true, true));
                     nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);
-                } else if (getMessagesController().isPremiumUser(user) || FakePremium.isCrownEnabled() && FakePremium.isFakePremium(user.id, currentAccount)) {
+                } else if (getMessagesController().isPremiumUser(user)) {
                     rightIconIsPremium = true;
                     nameTextView.setRightDrawable(getEmojiStatusDrawable(null, true, true));
                     nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);

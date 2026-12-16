@@ -15,16 +15,22 @@ public class FreshGramPreferencesActivity extends FreshGramBasePreferencesActivi
 
     private static final int ITEM_ABOUT = 1;
     private static final int ITEM_APPEARANCE = 2;
-    private static final int ITEM_FAKE_PREMIUM = 3;
+    private static final int ITEM_CHATS = 3;
     private static final int ITEM_ADBLOCK = 4;
     private static final int ITEM_GENERAL = 5;
     private static final int ITEM_HIDE_SPONSORED = 6;
     private static final int ITEM_HIDE_PREMIUM_UPSELL = 7;
-    private static final int ITEM_GHOST_READ = 8;
-    private static final int ITEM_GHOST_TYPING = 9;
     private static final int ITEM_SECURITY = 10;
     private static final int ITEM_BOTTOM_BAR = 11;
     private static final int ITEM_PLUGINS = 12;
+
+    @Override
+    public boolean onFragmentCreate() {
+        if (FreshGramConfig.fakePasscodeActive) {
+            return false;
+        }
+        return super.onFragmentCreate();
+    }
 
     @Override
     protected CharSequence getTitle() {
@@ -36,9 +42,9 @@ public class FreshGramPreferencesActivity extends FreshGramBasePreferencesActivi
         items.add(UItem.asHeader("FreshGram"));
         items.add(UItem.asButton(ITEM_SECURITY, getString(R.string.Security)));
         items.add(UItem.asButton(ITEM_GENERAL, getString(R.string.General)));
+        items.add(UItem.asButton(ITEM_CHATS, getString(R.string.ChatsPreferences)));
         items.add(UItem.asButton(ITEM_APPEARANCE, getString(R.string.Appearance)));
         items.add(UItem.asButton(ITEM_BOTTOM_BAR, getString(R.string.BottomBarTitle)));
-        items.add(UItem.asButton(ITEM_FAKE_PREMIUM, getString(R.string.PulseFakePremium)));
         items.add(UItem.asButton(ITEM_PLUGINS, getString(R.string.Plugins)));
         items.add(switchItem(ITEM_ADBLOCK, R.string.BlockAds, FreshGramConfig.enableAdBlock.get()));
         items.add(UItem.asShadow(getString(R.string.FreshGramSettingsInfo)));
@@ -46,10 +52,6 @@ public class FreshGramPreferencesActivity extends FreshGramBasePreferencesActivi
         items.add(UItem.asHeader(getString(R.string.PrivacyAndAntiAds)));
         items.add(switchItem(ITEM_HIDE_SPONSORED, R.string.HideSponsored, FreshGramConfig.hideSponsored.get()));
         items.add(switchItem(ITEM_HIDE_PREMIUM_UPSELL, R.string.HidePremiumUpsell, FreshGramConfig.hidePremiumUpsell.get()));
-        final UItem ghostRead = switchItem(ITEM_GHOST_READ, R.string.GhostRead, FreshGramConfig.ghostRead.get());
-        ghostRead.subtext = getString(R.string.GhostReadInfo);
-        items.add(ghostRead);
-        items.add(switchItem(ITEM_GHOST_TYPING, R.string.GhostTypingHidden, FreshGramConfig.ghostTypingHidden.get()));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asButton(ITEM_ABOUT, getString(R.string.AboutProject)));
@@ -64,6 +66,9 @@ public class FreshGramPreferencesActivity extends FreshGramBasePreferencesActivi
             case ITEM_GENERAL:
                 presentFragment(new FreshGramGeneralActivity());
                 break;
+            case ITEM_CHATS:
+                presentFragment(new FreshGramChatsActivity());
+                break;
             case ITEM_SECURITY:
                 presentFragment(new FreshGramSecurityActivity());
                 break;
@@ -72,9 +77,6 @@ public class FreshGramPreferencesActivity extends FreshGramBasePreferencesActivi
                 break;
             case ITEM_BOTTOM_BAR:
                 presentFragment(new FreshGramBottomBarActivity());
-                break;
-            case ITEM_FAKE_PREMIUM:
-                presentFragment(new FreshGramFakePremiumActivity());
                 break;
             case ITEM_PLUGINS:
                 presentFragment(new com.pulsixgram.messenger.plugins.ui.PluginsActivity());
@@ -89,14 +91,6 @@ public class FreshGramPreferencesActivity extends FreshGramBasePreferencesActivi
                 break;
             case ITEM_HIDE_PREMIUM_UPSELL:
                 FreshGramConfig.hidePremiumUpsell.set(!FreshGramConfig.hidePremiumUpsell.get());
-                refresh();
-                break;
-            case ITEM_GHOST_READ:
-                FreshGramConfig.ghostRead.set(!FreshGramConfig.ghostRead.get());
-                refresh();
-                break;
-            case ITEM_GHOST_TYPING:
-                FreshGramConfig.ghostTypingHidden.set(!FreshGramConfig.ghostTypingHidden.get());
                 refresh();
                 break;
             default:

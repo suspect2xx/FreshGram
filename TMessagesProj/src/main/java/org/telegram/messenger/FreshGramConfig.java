@@ -60,13 +60,10 @@ public final class FreshGramConfig {
         FADE
     }
 
-    // Pulse: anti-ads & privacy
+    // FreshGram: anti-ads
     public static final Prefs.BoolPref hideSponsored = new Prefs.BoolPref("hideSponsored", false);
     public static final Prefs.BoolPref hidePremiumUpsell = new Prefs.BoolPref("hidePremiumUpsell", false);
     public static final Prefs.BoolPref feedAdsEnabled = new Prefs.BoolPref("feedAdsEnabled", true);
-    public static final Prefs.BoolPref ghostRead = new Prefs.BoolPref("ghostRead", false);
-    public static final Prefs.BoolPref ghostTypingHidden = new Prefs.BoolPref("ghostTypingHidden", false);
-    public static final Prefs.IntPref ghostTypingDelaySec = new Prefs.IntPref("ghostTypingDelaySec", 0);
 
     // Pulse: general
     /** 0 off, 1 fast, 2 extreme. */
@@ -94,16 +91,16 @@ public final class FreshGramConfig {
     public static final Prefs.IntPref bottomBarSnowSpeed = new Prefs.IntPref("bottomBarSnowSpeed", 50);
     public static final Prefs.IntPref bottomBarSnowDensity = new Prefs.IntPref("bottomBarSnowDensity", 50);
 
-    // Pulse: fake premium visual (local only)
-    public static final Prefs.BoolPref fakePremiumVisual = new Prefs.BoolPref("fakePremiumVisual", false);
-    public static final Prefs.BoolPref fakePremiumCrown = new Prefs.BoolPref("fakePremiumCrown", true);
-    public static final Prefs.BoolPref fakePremiumFrame = new Prefs.BoolPref("fakePremiumFrame", true);
-    public static final Prefs.BoolPref fakePremiumGradient = new Prefs.BoolPref("fakePremiumGradient", true);
-    public static final Prefs.BoolPref fakePremiumEmoji = new Prefs.BoolPref("fakePremiumEmoji", true);
-    public static final Prefs.BoolPref fakePremiumAllUsers = new Prefs.BoolPref("fakePremiumAllUsers", false);
-    public static final Prefs.LongPref fakePremiumEmojiStatus = new Prefs.LongPref("fakePremiumEmojiStatus", 0L);
+    // FreshGram: chats & confirmations
+    public static final Prefs.BoolPref confirmCall = new Prefs.BoolPref("confirmCall", false);
+    public static final Prefs.BoolPref confirmSticker = new Prefs.BoolPref("confirmSticker", false);
+    public static final Prefs.BoolPref confirmGif = new Prefs.BoolPref("confirmGif", false);
+    public static final Prefs.BoolPref confirmVoice = new Prefs.BoolPref("confirmVoice", false);
+    public static final Prefs.IntPref stickerSize = new Prefs.IntPref("stickerSize", 14);
+    public static final Prefs.BoolPref hideKeyboardOnScroll = new Prefs.BoolPref("hideKeyboardOnScroll", false);
+    public static final Prefs.BoolPref jumpToNextChannel = new Prefs.BoolPref("jumpToNextChannel", true);
 
-    // Pulse: performance presets / storage / downloads
+    // FreshGram: performance presets / storage / downloads
     /** 0 custom, 1 battery, 2 balanced, 3 speed. */
     public static final Prefs.IntPref litePreset = new Prefs.IntPref("litePreset", 0);
     public static final Prefs.BoolPref cacheAutoClean = new Prefs.BoolPref("cacheAutoClean", false);
@@ -264,6 +261,11 @@ public final class FreshGramConfig {
         } catch (Exception e) {
             return Integer.toHexString(pin.hashCode());
         }
+    }
+
+    public static boolean isExtraLockActive() {
+        final String saved = extraLockHash.get();
+        return extraLockEnabled.get() && saved != null && !saved.isEmpty();
     }
 
     public static boolean verifyExtraPin(String pin) {

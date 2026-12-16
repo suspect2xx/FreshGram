@@ -3847,12 +3847,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     if (getParentActivity() == null) {
                         return;
                     }
-                    SharedConfig.appLocked = true;
-                    SharedConfig.saveConfig();
-                    int[] position = new int[2];
-                    passcodeItem.getLocationInWindow(position);
-                    ((LaunchActivity) getParentActivity()).showPasscodeActivity(false, true, position[0] + passcodeItem.getMeasuredWidth() / 2, position[1] + passcodeItem.getMeasuredHeight() / 2, () -> passcodeItem.setAlpha(1.0f), () -> passcodeItem.setAlpha(0.0f));
-                    getNotificationsController().showNotifications();
+                    if (!SharedConfig.passcodeHash.isEmpty()) {
+                        SharedConfig.appLocked = true;
+                        SharedConfig.saveConfig();
+                        int[] position = new int[2];
+                        passcodeItem.getLocationInWindow(position);
+                        ((LaunchActivity) getParentActivity()).showPasscodeActivity(false, true, position[0] + passcodeItem.getMeasuredWidth() / 2, position[1] + passcodeItem.getMeasuredHeight() / 2, () -> passcodeItem.setAlpha(1.0f), () -> passcodeItem.setAlpha(0.0f));
+                        getNotificationsController().showNotifications();
+                    }
+                    if (org.telegram.messenger.FreshGramConfig.isExtraLockActive()) {
+                        ((LaunchActivity) getParentActivity()).lockExtraNow();
+                    }
                     checkUi_itemPasscodeVisibility();
                 } else if (id == 3) {
                     showSearch(true, true, true);
@@ -14043,7 +14048,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void checkUi_itemPasscodeVisibility() {
-        final float factor0 = SharedConfig.passcodeHash.isEmpty() ? 0 : 1;
+        final float factor0 = (!SharedConfig.passcodeHash.isEmpty() || org.telegram.messenger.FreshGramConfig.isExtraLockActive()) ? 1 : 0;
         final float factor1 = 1f - animatorSearchVisible.getFloatValue();
         final float factor2 = 1f - getRightSlidingProgress();
         final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();

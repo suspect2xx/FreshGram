@@ -4435,7 +4435,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                     });
                                     return true;
                                 }
-                                MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
+                                stopOrConfirmVoiceRecording();
                                 delegate.needStartRecordAudio(0);
                             }
                             recordingAudioVideo = false;
@@ -4582,7 +4582,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                     AlertsCreator.createScheduleDatePickerDialog(parentActivity, parentFragment.getDialogId(), (notify, scheduleDate, scheduleRepeatPeriod) -> MediaController.getInstance().stopRecording(1, notify, scheduleDate, false, 0), () -> MediaController.getInstance().stopRecording(0, false, 0, false, 0), resourcesProvider);
                                 }
                                 delegate.needStartRecordAudio(0);
-                                MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
+                                stopOrConfirmVoiceRecording();
                             }
                             recordingAudioVideo = false;
                             messageTransitionIsRunning = false;
@@ -11947,6 +11947,35 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
     }
 
+    private void stopOrConfirmVoiceRecording() {
+        if (!isInScheduleMode() && org.telegram.messenger.FreshGramConfig.confirmVoice.get() && parentActivity != null) {
+            final boolean voiceOnceLocal = voiceOnce;
+            MediaController.getInstance().stopRecording(2, false, 0, voiceOnceLocal, 0);
+            new AlertDialog.Builder(parentActivity, resourcesProvider)
+                    .setTitle(LocaleController.getString(R.string.ConfirmVoice))
+                    .setMessage(LocaleController.getString(R.string.ConfirmSendMessage))
+                    .setPositiveButton(LocaleController.getString(R.string.Send), (d, w) -> MediaController.getInstance().stopRecording(1, true, 0, voiceOnceLocal, 0))
+                    .setNegativeButton(LocaleController.getString(R.string.Cancel), (d, w) -> MediaController.getInstance().stopRecording(0, false, 0, voiceOnceLocal, 0))
+                    .setOnCancelListener(d -> MediaController.getInstance().stopRecording(0, false, 0, voiceOnceLocal, 0))
+                    .show();
+        } else {
+            MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
+        }
+    }
+
+    private boolean showFreshGramConfirm(boolean enabled, String title, String message, Runnable onConfirmed) {
+        if (!enabled || parentActivity == null) {
+            return false;
+        }
+        new AlertDialog.Builder(parentActivity, resourcesProvider)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton(LocaleController.getString(R.string.Send), (d, w) -> onConfirmed.run())
+                .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                .show();
+        return true;
+    }
+
     protected boolean showConfirmAlert(Runnable onConfirmed) {
         return false;
     }
@@ -17114,7 +17143,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                 delegate.onMessageSend(null, notify, scheduleDate, 0, 0);
                             }
                         };
-                        if (!showConfirmAlert(runnable)) {
+                        if (!showFreshGramConfirm(org.telegram.messenger.FreshGramConfig.confirmGif.get(), LocaleController.getString(R.string.ConfirmGif), LocaleController.getString(R.string.ConfirmSendMessage), runnable) && !showConfirmAlert(runnable)) {
                             runnable.run();
                         }
                     });
@@ -17388,7 +17417,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
                     MediaDataController.getInstance(currentAccount).addRecentSticker(MediaDataController.TYPE_IMAGE, parent, sticker, (int) (System.currentTimeMillis() / 1000), false);
                 };
-                if (!showConfirmAlert(runnable)) {
+                if (!showFreshGramConfirm(org.telegram.messenger.FreshGramConfig.confirmSticker.get(), LocaleController.getString(R.string.ConfirmSticker), LocaleController.getString(R.string.ConfirmSendMessage), runnable) && !showConfirmAlert(runnable)) {
                     runnable.run();
                 }
             });

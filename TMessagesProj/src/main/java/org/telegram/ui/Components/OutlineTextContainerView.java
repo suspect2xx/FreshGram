@@ -214,9 +214,21 @@ public class OutlineTextContainerView extends FrameLayout implements Theme.Color
         invalidate();
     }
 
+    private boolean hideOutline;
+
+    public void setHideOutline(boolean hide) {
+        if (hideOutline != hide) {
+            hideOutline = hide;
+            invalidate();
+        }
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        if (hideOutline) {
+            return;
+        }
         applyThemeColorsOnDraw();
 
         float textOffset = textPaint.getTextSize() / 2f - AndroidUtilities.dp(1.75f);

@@ -4,6 +4,7 @@ import static org.telegram.messenger.LocaleController.getString;
 
 import android.text.InputType;
 import android.text.TextUtils;
+import android.text.method.DigitsKeyListener;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -154,7 +155,8 @@ public class FreshGramSecurityActivity extends FreshGramBasePreferencesActivity 
         pass1.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
         pass1.setHintTextColor(Theme.getColor(Theme.key_dialogTextHint));
         pass1.setHint(getString(R.string.EnterExtraPasswordHint));
-        pass1.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        pass1.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        pass1.setKeyListener(DigitsKeyListener.getInstance("0123456789"));
         pass1.setSingleLine(true);
         container.addView(pass1, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 44, 0, 0, 0, 10));
 
@@ -163,7 +165,8 @@ public class FreshGramSecurityActivity extends FreshGramBasePreferencesActivity 
         pass2.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
         pass2.setHintTextColor(Theme.getColor(Theme.key_dialogTextHint));
         pass2.setHint(getString(R.string.ConfirmExtraPasswordHint));
-        pass2.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        pass2.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        pass2.setKeyListener(DigitsKeyListener.getInstance("0123456789"));
         pass2.setSingleLine(true);
         container.addView(pass2, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 44));
 

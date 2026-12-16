@@ -4091,7 +4091,18 @@ public class ChatActivity extends BaseFragment implements
                     }
                 } else if (id == call || id == video_call) {
                     if (currentUser != null && getParentActivity() != null) {
-                        VoIPHelper.startCall(currentUser, id == video_call, userInfo != null && userInfo.video_calls_available, getParentActivity(), getMessagesController().getUserFull(currentUser.id), getAccountInstance());
+                        final boolean isVideo = id == video_call;
+                        final Runnable startCall = () -> VoIPHelper.startCall(currentUser, isVideo, userInfo != null && userInfo.video_calls_available, getParentActivity(), getMessagesController().getUserFull(currentUser.id), getAccountInstance());
+                        if (org.telegram.messenger.FreshGramConfig.confirmCall.get()) {
+                            new AlertDialog.Builder(getParentActivity(), themeDelegate)
+                                    .setTitle(LocaleController.getString(R.string.ConfirmCall))
+                                    .setMessage(LocaleController.getString(R.string.ConfirmCallMessage))
+                                    .setPositiveButton(LocaleController.getString(R.string.Call), (d, w) -> startCall.run())
+                                    .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                                    .show();
+                        } else {
+                            startCall.run();
+                        }
                     }
                 } else if (id == change_colors) {
                     showChatThemeBottomSheet();
@@ -6987,6 +6998,9 @@ public class ChatActivity extends BaseFragment implements
                         wasManualScroll = true;
                         scrollingChatListView = true;
                     } else if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                        if (org.telegram.messenger.FreshGramConfig.hideKeyboardOnScroll.get() && isKeyboardVisible() && getParentActivity() != null) {
+                            AndroidUtilities.hideKeyboard(getParentActivity().getCurrentFocus());
+                        }
                         pollHintCell = null;
                         wasManualScroll = true;
                         scrollingFloatingDate = true;
@@ -11880,7 +11894,7 @@ public class ChatActivity extends BaseFragment implements
 
     private ArrayList<TLRPC.Chat> nextChannels;
     public void setNextChannels(ArrayList<TLRPC.Chat> channels) {
-        nextChannels = channels;
+        nextChannels = org.telegram.messenger.FreshGramConfig.jumpToNextChannel.get() ? channels : null;
     }
 
     private void addToPulledDialogsMyself() {

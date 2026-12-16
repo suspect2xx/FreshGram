@@ -30,7 +30,6 @@ import androidx.core.graphics.ColorUtils;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.Emoji;
-import org.telegram.messenger.FakePremium;
 import org.telegram.messenger.FreshGramConfig;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
@@ -824,10 +823,11 @@ public class AvatarDrawable extends Drawable {
     }
 
     private void drawPulseFrame(Canvas canvas, Rect bounds, int size, int radius) {
-        if (!drawAvatarBackground || avatarType != AVATAR_TYPE_NORMAL || pulseOwnerId == 0) {
-            return;
-        }
-        if (!FakePremium.isFrameEnabled() || !FakePremium.isFakePremium(pulseOwnerId, UserConfig.selectedAccount)) {
+        return;
+    }
+
+    private void unusedOldPulseFrame(Canvas canvas, Rect bounds, int size, int radius) {
+        if (true) {
             return;
         }
         if (pulseFramePaint == null) {

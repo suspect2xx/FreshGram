@@ -7255,6 +7255,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         extraLockUnlocked = true;
     }
 
+    public void lockExtraNow() {
+        extraLockUnlocked = false;
+        org.telegram.messenger.FreshGramConfig.fakePasscodeActive = false;
+        checkExtraLock();
+    }
+
     private void checkExtraLock() {
         if (!org.telegram.messenger.FreshGramConfig.extraLockEnabled.get()
                 || TextUtils.isEmpty(org.telegram.messenger.FreshGramConfig.extraLockHash.get())
@@ -7277,7 +7283,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         input.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
         input.setHintTextColor(Theme.getColor(Theme.key_dialogTextHint));
         input.setHint(LocaleController.getString(R.string.EnterExtraPasswordHint));
-        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        input.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789"));
         input.setSingleLine(true);
         container.addView(input, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 44));
 
@@ -7321,6 +7328,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         );
         org.telegram.messenger.FlagSecureReason.updateWindowSecure(getWindow());
         checkExtraLock();
+        org.telegram.messenger.FreshGramUpdateChecker.check(this, false);
         WidgetMedia.onAppPaused(false);
         isResumed = true;
         PipCoordinator.getInstance().onActivityResume(this);

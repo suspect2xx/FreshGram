@@ -24,6 +24,7 @@ public class CodeFieldContainer extends LinearLayout {
     public final static int TYPE_PASSCODE = 10;
 
     Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     float strokeWidth;
     public boolean ignoreOnTextChange;
@@ -57,17 +58,21 @@ public class CodeFieldContainer extends LinearLayout {
                     }
                 }
                 float successProgress = codeField.getSuccessProgress();
-                int focusClr = ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhiteInputField), Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated), codeField.getFocusedProgress());
-                int errorClr = ColorUtils.blendARGB(focusClr, Theme.getColor(Theme.key_text_RedBold), codeField.getErrorProgress());
-                paint.setColor(ColorUtils.blendARGB(errorClr, Theme.getColor(Theme.key_checkbox), successProgress));
+                fillPaint.setStyle(Paint.Style.FILL);
+                fillPaint.setColor(Theme.isCurrentThemeDark() ? 0xFF1C1C1E : 0xFFF2F2F7);
                 AndroidUtilities.rectTmp.set(child.getLeft(), child.getTop(), child.getRight(), child.getBottom());
                 AndroidUtilities.rectTmp.inset(strokeWidth, strokeWidth);
                 if (successProgress != 0) {
                     float offset = -Math.max(0, strokeWidth * (codeField.getSuccessScaleProgress() - 1f));
                     AndroidUtilities.rectTmp.inset(offset, offset);
                 }
+                canvas.drawRoundRect(AndroidUtilities.rectTmp, AndroidUtilities.dp(12), AndroidUtilities.dp(12), fillPaint);
 
-                canvas.drawRoundRect(AndroidUtilities.rectTmp, AndroidUtilities.dp(4), AndroidUtilities.dp(4), paint);
+                int baseStroke = Theme.isCurrentThemeDark() ? 0xFF2C2C2E : 0xFFE5E5EA;
+                int focusClr = ColorUtils.blendARGB(baseStroke, 0xFF007AFF, codeField.getFocusedProgress());
+                int errorClr = ColorUtils.blendARGB(focusClr, Theme.getColor(Theme.key_text_RedBold), codeField.getErrorProgress());
+                paint.setColor(ColorUtils.blendARGB(errorClr, Theme.getColor(Theme.key_checkbox), successProgress));
+                canvas.drawRoundRect(AndroidUtilities.rectTmp, AndroidUtilities.dp(12), AndroidUtilities.dp(12), paint);
             }
         }
         super.dispatchDraw(canvas);

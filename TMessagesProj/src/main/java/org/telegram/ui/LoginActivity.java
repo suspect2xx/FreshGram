@@ -358,6 +358,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     private AnimatorSet doneItemAnimation;
     private TransformableLoginButtonView floatingButtonIcon;
     private FragmentFloatingButton floatingButton;
+    private TextView appleContinueButton;
     private VerticalPositionAutoAnimator floatingAutoAnimator;
     private int progressRequestId;
     private boolean[] doneButtonVisible = new boolean[] {true, false};
@@ -692,8 +693,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         };
         keyboardLinearLayout.addView(slideViewsContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
         keyboardView = new CustomPhoneKeyboardView(context);
+        keyboardView.setBackgroundColor(Theme.isCurrentThemeDark() ? 0xFF1C1C1E : 0xFFD1D5DB);
         keyboardView.setViewToFindFocus(slideViewsContainer);
         keyboardLinearLayout.addView(keyboardView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, CustomPhoneKeyboardView.KEYBOARD_HEIGHT_DP));
+        final int navInset = Math.max(AndroidUtilities.dp(44), AndroidUtilities.navigationBarHeight + AndroidUtilities.dp(24));
+        Space keyboardBottomSpacer = new Space(context);
+        keyboardBottomSpacer.setMinimumHeight(navInset);
+        keyboardLinearLayout.addView(keyboardBottomSpacer, new LinearLayout.LayoutParams(LayoutHelper.MATCH_PARENT, navInset));
+        final int appleBg = Theme.isCurrentThemeDark() ? Color.BLACK : 0xFFF2F2F7;
+        sizeNotifierFrameLayout.setBackgroundColor(appleBg);
+        scrollView.setBackgroundColor(appleBg);
+        keyboardLinearLayout.setBackgroundColor(appleBg);
 
         views[VIEW_PHONE_INPUT] = new PhoneView(context);
         views[VIEW_CODE_MESSAGE] = new LoginActivitySmsView(context, AUTH_TYPE_MESSAGE);
@@ -755,10 +765,27 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         }
 
         floatingButton = new FragmentFloatingButton(context, resourceProvider);
-        floatingButton.setButtonVisible(doneButtonVisible[DONE_TYPE_FLOATING], false);
-        floatingAutoAnimator = VerticalPositionAutoAnimator.attach(floatingButton);
+        floatingButton.setVisibility(View.GONE);
+        floatingButton.setButtonVisible(false, false);
         sizeNotifierFrameLayout.addView(floatingButton, FragmentFloatingButton.createDefaultLayoutParamsBig());
         floatingButton.setOnClickListener(view -> onDoneButtonPressed());
+
+        appleContinueButton = new TextView(context);
+        ScaleStateListAnimator.apply(appleContinueButton, .02f, 1.06f);
+        appleContinueButton.setText(LocaleController.getString(R.string.AppleContinue));
+        appleContinueButton.setGravity(Gravity.CENTER);
+        appleContinueButton.setTypeface(AndroidUtilities.bold());
+        appleContinueButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+        appleContinueButton.setTextColor(Color.WHITE);
+        android.graphics.drawable.GradientDrawable appleBtnBg = new android.graphics.drawable.GradientDrawable();
+        appleBtnBg.setColor(0xFF007AFF);
+        appleBtnBg.setCornerRadius(AndroidUtilities.dp(26));
+        appleContinueButton.setBackground(appleBtnBg);
+        final boolean initialInline = currentViewNum == VIEW_PHONE_INPUT || currentViewNum == VIEW_PASSWORD;
+        appleContinueButton.setVisibility(!initialInline && doneButtonVisible[DONE_TYPE_FLOATING] ? View.VISIBLE : View.GONE);
+        appleContinueButton.setOnClickListener(view -> onDoneButtonPressed());
+        floatingAutoAnimator = VerticalPositionAutoAnimator.attach(appleContinueButton);
+        sizeNotifierFrameLayout.addView(appleContinueButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 52, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 20, 0, 20, 20));
         floatingAutoAnimator.addUpdateListener((animation, value, velocity) -> {
             if (phoneNumberConfirmView != null) {
                 phoneNumberConfirmView.updateFabPosition();
@@ -1123,6 +1150,35 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         return !emailChangeIsSuggestion;
     }
 
+    private static TextView createInlineAppleContinueButton(Context context, Runnable action) {
+        TextView btn = new TextView(context);
+        ScaleStateListAnimator.apply(btn, .02f, 1.06f);
+        btn.setText(LocaleController.getString(R.string.AppleContinue));
+        btn.setGravity(Gravity.CENTER);
+        btn.setTypeface(AndroidUtilities.bold());
+        btn.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+        btn.setTextColor(Color.WHITE);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xFF007AFF);
+        bg.setCornerRadius(AndroidUtilities.dp(26));
+        btn.setBackground(bg);
+        btn.setOnClickListener(v -> action.run());
+        return btn;
+    }
+
+    private static void applyAppleCardBackground(View view) {
+        if (view == null) {
+            return;
+        }
+        if (view instanceof OutlineTextContainerView) {
+            ((OutlineTextContainerView) view).setHideOutline(true);
+        }
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(Theme.isCurrentThemeDark() ? 0xFF1C1C1E : Color.WHITE);
+        bg.setCornerRadius(AndroidUtilities.dp(18));
+        view.setBackground(bg);
+    }
+
     @Override
     public boolean onBackPressed(boolean invoked) {
         if (emailChangeIsSuggestion && currentViewNum == VIEW_ADD_EMAIL) {
@@ -1314,6 +1370,26 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
     private void showDoneButton(boolean show, boolean animated) {
         boolean floating = currentDoneType == 0;
+        final boolean hasInlineAppleButton = currentViewNum == VIEW_PHONE_INPUT || currentViewNum == VIEW_PASSWORD;
+        final boolean showOverlay = show && !hasInlineAppleButton;
+        if (floatingButton != null) {
+            floatingButton.setVisibility(View.GONE);
+        }
+        if (floating && appleContinueButton != null) {
+            appleContinueButton.animate().cancel();
+            if (animated) {
+                if (showOverlay) {
+                    appleContinueButton.setVisibility(View.VISIBLE);
+                    appleContinueButton.setAlpha(0f);
+                    appleContinueButton.animate().alpha(1f).setDuration(180).start();
+                } else {
+                    appleContinueButton.animate().alpha(0f).setDuration(150).withEndAction(() -> appleContinueButton.setVisibility(View.GONE)).start();
+                }
+            } else {
+                appleContinueButton.setVisibility(showOverlay ? View.VISIBLE : View.GONE);
+                appleContinueButton.setAlpha(showOverlay ? 1f : 0f);
+            }
+        }
         if (doneButtonVisible[currentDoneType] == show) {
             return;
         }
@@ -1327,9 +1403,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         doneButtonVisible[currentDoneType] = show;
         if (animated) {
             showDoneAnimation[currentDoneType] = new AnimatorSet();
-            if (floating) {
-                floatingButton.setButtonVisible(show, animated);
-            }
             showDoneAnimation[currentDoneType].addListener(new AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(Animator animation) {
@@ -2059,10 +2132,21 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             super(context);
 
             setOrientation(VERTICAL);
+
+            FrameLayout phoneBadge = new FrameLayout(context);
+            android.graphics.drawable.GradientDrawable phoneBadgeBg = new android.graphics.drawable.GradientDrawable();
+            phoneBadgeBg.setColor(0x22007AFF);
+            phoneBadgeBg.setCornerRadius(AndroidUtilities.dp(22));
+            phoneBadge.setBackground(phoneBadgeBg);
+            ImageView phoneIcon = new ImageView(context);
+            phoneIcon.setImageResource(R.drawable.call);
+            phoneIcon.setColorFilter(new PorterDuffColorFilter(0xFF007AFF, PorterDuff.Mode.SRC_IN));
+            phoneBadge.addView(phoneIcon, LayoutHelper.createFrame(32, 32, Gravity.CENTER));
+            addView(phoneBadge, LayoutHelper.createLinear(72, 72, Gravity.CENTER_HORIZONTAL, 0, 28, 0, 14));
             setGravity(Gravity.CENTER);
 
             titleView = new TextView(context);
-            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 26);
             titleView.setTypeface(AndroidUtilities.bold());
             titleView.setText(getString(activityMode == MODE_CHANGE_PHONE_NUMBER ? R.string.ChangePhoneNewNumber : R.string.YourNumber));
             titleView.setGravity(Gravity.CENTER);
@@ -2125,13 +2209,15 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             countryButtonLinearLayout.addView(chevronRight, LayoutHelper.createLinearRelatively(24, 24, 0, 0, 0, 14, 0));
 
             countryOutlineView = new OutlineTextContainerView(context);
+            applyAppleCardBackground(countryOutlineView);
+            countryOutlineView.setPadding(0, 0, 0, 0);
             countryOutlineView.setText(getString(R.string.Country));
-            countryOutlineView.addView(countryButtonLinearLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP, 0, 0, 0, 0));
+            countryOutlineView.addView(countryButtonLinearLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER_VERTICAL, 0, 0, 0, 0));
             countryOutlineView.setForceUseCenter(true);
             countryOutlineView.setFocusable(true);
             countryOutlineView.setContentDescription(getString(R.string.Country));
             countryOutlineView.setOnFocusChangeListener((v, hasFocus) -> countryOutlineView.animateSelection(hasFocus ? 1 : 0));
-            addView(countryOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 24, 16, 14));
+            addView(countryOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 54, 16, 24, 16, 12));
             countryOutlineView.setOnClickListener(view -> {
                 CountrySelectActivity fragment = new CountrySelectActivity(true, countriesArray);
                 fragment.setCountrySelectActivityDelegate((country) -> {
@@ -2147,9 +2233,11 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             linearLayout.setOrientation(HORIZONTAL);
 
             phoneOutlineView = new OutlineTextContainerView(context);
-            phoneOutlineView.addView(linearLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 16, 8, 16, 8));
+            applyAppleCardBackground(phoneOutlineView);
+            phoneOutlineView.setPadding(0, 0, 0, 0);
+            phoneOutlineView.addView(linearLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 16, 4, 16, 4));
             phoneOutlineView.setText(getString(R.string.PhoneNumber));
-            addView(phoneOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 8, 16, 8));
+            addView(phoneOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 54, 16, 4, 16, 8));
 
             plusTextView = new TextView(context);
             plusTextView.setText("+");
@@ -2517,6 +2605,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     }
                 });
             }
+            TextView phoneContinueButton = createInlineAppleContinueButton(context, LoginActivity.this::onDoneButtonPressed);
+            addView(phoneContinueButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 52, 16, 16, 16, 12));
 
             final boolean allowTestBackend = (BuildVars.DEBUG_VERSION || TEST_BACKEND_IN_STORE && !BuildConfig.BUNDLE) || getConnectionsManager().isTestBackend();
             if (allowTestBackend && activityMode == MODE_LOGIN) {
@@ -3870,7 +3960,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             confirmTextView.setLineSpacing(AndroidUtilities.dp(2), 1.0f);
 
             titleTextView = new TextView(context);
-            titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+            titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 26);
             titleTextView.setTypeface(AndroidUtilities.bold());
             titleTextView.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
             titleTextView.setLineSpacing(AndroidUtilities.dp(2), 1.0f);
@@ -3965,26 +4055,20 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 confirmTextView.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
 
                 FrameLayout frameLayout = new FrameLayout(context);
-                addView(frameLayout, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 16, 0, 0));
+                android.graphics.drawable.GradientDrawable smsBadgeBg = new android.graphics.drawable.GradientDrawable();
+                smsBadgeBg.setColor(0x22007AFF);
+                smsBadgeBg.setCornerRadius(AndroidUtilities.dp(22));
+                frameLayout.setBackground(smsBadgeBg);
+                ImageView appleSmsIcon = new ImageView(context);
+                appleSmsIcon.setImageResource(R.drawable.filled_chatlist2);
+                appleSmsIcon.setColorFilter(new PorterDuffColorFilter(0xFF007AFF, PorterDuff.Mode.SRC_IN));
+                frameLayout.addView(appleSmsIcon, LayoutHelper.createFrame(32, 32, Gravity.CENTER));
+                addView(frameLayout, LayoutHelper.createLinear(72, 72, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 28, 0, 0));
 
-                int size = currentType == AUTH_TYPE_MESSAGE ? 128 : 64;
-                if (currentType == AUTH_TYPE_MESSAGE) {
-                    hintDrawable = new RLottieDrawable(R.raw.code_laptop, AndroidUtilities.dp(size), AndroidUtilities.dp(size), true, null);
-                } else {
-                    hintDrawable = new RLottieDrawable(R.raw.sms_incoming_info, AndroidUtilities.dp(size), AndroidUtilities.dp(size), true, null);
-
-                    starsToDotsDrawable = new RLottieDrawable(R.raw.phone_stars_to_dots, AndroidUtilities.dp(size), AndroidUtilities.dp(size), true, null);
-                    dotsDrawable = new RLottieDrawable(R.raw.phone_dots, AndroidUtilities.dp(size), AndroidUtilities.dp(size), true, null);
-                    dotsToStarsDrawable = new RLottieDrawable(R.raw.phone_dots_to_stars, AndroidUtilities.dp(size), AndroidUtilities.dp(size), true, null);
-                }
                 blueImageView = new RLottieImageView(context);
-                blueImageView.setAnimation(hintDrawable);
-                if (currentType == AUTH_TYPE_MESSAGE && !AndroidUtilities.isSmallScreen()) {
-                    blueImageView.setTranslationY(-AndroidUtilities.dp(24));
-                }
-                frameLayout.addView(blueImageView, LayoutHelper.createFrame(size, size, Gravity.LEFT | Gravity.TOP, 0, 0, 0, currentType == AUTH_TYPE_MESSAGE && !AndroidUtilities.isSmallScreen() ? -AndroidUtilities.dp(16) : 0));
+                blueImageView.setVisibility(View.GONE);
                 titleTextView.setText(overrideTitle != null ? overrideTitle : getString(currentType == AUTH_TYPE_MESSAGE ? R.string.SentAppCodeTitle : R.string.SentSmsCodeTitle));
-                addView(titleTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 18, 0, 0));
+                addView(titleTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 14, 0, 0));
                 int sideMargin = currentType == AUTH_TYPE_FRAGMENT_SMS ? 16 : 0;
                 addView(confirmTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, sideMargin, 17, sideMargin, 0));
             }
@@ -3996,7 +4080,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     }
                 };
 
-                addView(codeFieldContainer, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 42, Gravity.CENTER_HORIZONTAL, 0, 32, 0, 0));
+                addView(codeFieldContainer, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 50, Gravity.CENTER_HORIZONTAL, 0, 28, 0, 0));
             }
             if (currentType == AUTH_TYPE_FLASH_CALL) {
                 codeFieldContainer.setVisibility(GONE);
@@ -5615,15 +5699,20 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             setOrientation(VERTICAL);
 
             FrameLayout lockFrameLayout = new FrameLayout(context);
+            android.graphics.drawable.GradientDrawable lockBadgeBg = new android.graphics.drawable.GradientDrawable();
+            lockBadgeBg.setColor(0x22007AFF);
+            lockBadgeBg.setCornerRadius(AndroidUtilities.dp(22));
+            lockFrameLayout.setBackground(lockBadgeBg);
+            ImageView appleLockIcon = new ImageView(context);
+            appleLockIcon.setImageResource(R.drawable.outline_header_lock_24);
+            appleLockIcon.setColorFilter(new PorterDuffColorFilter(0xFF007AFF, PorterDuff.Mode.SRC_IN));
+            lockFrameLayout.addView(appleLockIcon, LayoutHelper.createFrame(32, 32, Gravity.CENTER));
             lockImageView = new RLottieImageView(context);
-            lockImageView.setAnimation(R.raw.tsv_setup_intro, 120, 120);
-            lockImageView.setAutoRepeat(false);
-            lockFrameLayout.addView(lockImageView, LayoutHelper.createFrame(120, 120, Gravity.CENTER_HORIZONTAL));
-            lockFrameLayout.setVisibility(AndroidUtilities.isSmallScreen() || (AndroidUtilities.displaySize.x > AndroidUtilities.displaySize.y && !AndroidUtilities.isTablet()) ? GONE : VISIBLE);
-            addView(lockFrameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
+            lockImageView.setVisibility(View.GONE);
+            addView(lockFrameLayout, LayoutHelper.createLinear(72, 72, Gravity.CENTER_HORIZONTAL, 0, 24, 0, 8));
 
             titleView = new TextView(context);
-            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 26);
             titleView.setTypeface(AndroidUtilities.bold());
             titleView.setText(getString(R.string.YourPasswordHeader));
             titleView.setGravity(Gravity.CENTER);
@@ -5638,6 +5727,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             addView(confirmTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 12, 8, 12, 0));
 
             outlineCodeField = new OutlineTextContainerView(context);
+            applyAppleCardBackground(outlineCodeField);
             outlineCodeField.setText(getString(R.string.EnterPassword));
             codeField = new EditTextBoldCursor(context);
             codeField.setCursorSize(AndroidUtilities.dp(20));
@@ -5663,6 +5753,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 return false;
             });
             addView(outlineCodeField, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 16, 32, 16, 0));
+
+            TextView passwordContinueButton = createInlineAppleContinueButton(context, () -> onNextPressed(null));
+            addView(passwordContinueButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 52, 16, 18, 16, 0));
 
             cancelButton = new TextView(context);
             cancelButton.setGravity(Gravity.CENTER | Gravity.LEFT);
@@ -5910,8 +6003,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     codeField.requestFocus();
                     codeField.setSelection(codeField.length());
                     showKeyboard(codeField);
-                    lockImageView.getAnimatedDrawable().setCurrentFrame(0, false);
-                    lockImageView.playAnimation();
+                    if (lockImageView != null && lockImageView.getAnimatedDrawable() != null) {
+                        lockImageView.getAnimatedDrawable().setCurrentFrame(0, false);
+                        lockImageView.playAnimation();
+                    }
                 }
             }, SHOW_DELAY);
         }
@@ -5977,7 +6072,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             innerLinearLayout.addView(waitFrameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
 
             titleView = new TextView(context);
-            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 26);
             titleView.setTypeface(AndroidUtilities.bold());
             titleView.setText(getString(R.string.ResetAccount));
             titleView.setGravity(Gravity.CENTER);
@@ -6196,7 +6291,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             addView(inboxFrameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
 
             titleView = new TextView(context);
-            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 26);
             titleView.setTypeface(AndroidUtilities.bold());
             titleView.setText(getString(activityMode == MODE_CHANGE_LOGIN_EMAIL ? R.string.EnterNewEmail : R.string.AddEmailTitle));
             titleView.setGravity(Gravity.CENTER);
@@ -6561,7 +6656,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             addView(inboxFrameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
 
             titleView = new TextView(context);
-            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 26);
             titleView.setTypeface(AndroidUtilities.bold());
             titleView.setText(getString(activityMode == MODE_CHANGE_LOGIN_EMAIL ? R.string.CheckYourNewEmail : setup ? R.string.VerificationCode : R.string.CheckYourEmail));
             titleView.setGravity(Gravity.CENTER);
@@ -7365,7 +7460,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             addView(inboxFrameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
 
             titleView = new TextView(context);
-            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 26);
             titleView.setTypeface(AndroidUtilities.bold());
             titleView.setText(getString(R.string.EnterCode));
             titleView.setGravity(Gravity.CENTER);
@@ -7654,7 +7749,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             outlineFields = new OutlineTextContainerView[codeField.length];
 
             titleTextView = new TextView(context);
-            titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+            titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 26);
             titleTextView.setTypeface(AndroidUtilities.bold());
             titleTextView.setLineSpacing(AndroidUtilities.dp(2), 1.0f);
             titleTextView.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
@@ -7669,6 +7764,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
             for (int a = 0; a < codeField.length; a++) {
                 OutlineTextContainerView outlineField = new OutlineTextContainerView(context);
+                applyAppleCardBackground(outlineField);
                 outlineFields[a] = outlineField;
                 outlineField.setText(getString(stage == 0 ? a == 0 ? R.string.PleaseEnterNewFirstPasswordHint : R.string.PleaseEnterNewSecondPasswordHint : R.string.PasswordHintPlaceholder));
 
@@ -9256,7 +9352,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             addView(imageView, LayoutHelper.createLinear(95, 95, Gravity.CENTER_HORIZONTAL, 0, 10, 0, 5));
 
             titleTextView = new TextView(context);
-            titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+            titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 26);
             titleTextView.setTypeface(AndroidUtilities.bold());
             titleTextView.setLineSpacing(AndroidUtilities.dp(2), 1.0f);
             titleTextView.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
