@@ -103,6 +103,29 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         counter.setTextSize(dp(10));
     }
 
+    private boolean hideLabel;
+
+    public void setHideLabel(boolean hide) {
+        if (this.hideLabel == hide) {
+            return;
+        }
+        this.hideLabel = hide;
+        textView.setVisibility(hide ? GONE : VISIBLE);
+        if (imageView.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) imageView.getLayoutParams();
+            lp.gravity = hide ? Gravity.CENTER : (Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+            lp.topMargin = hide ? 0 : dp(-6);
+            imageView.setLayoutParams(lp);
+        }
+        if (backupImageView != null && backupImageView.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) backupImageView.getLayoutParams();
+            lp.gravity = hide ? Gravity.CENTER : (Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+            lp.topMargin = hide ? 0 : dp(lp.width == dp(24) ? 4 : 5);
+            backupImageView.setLayoutParams(lp);
+        }
+        invalidate();
+    }
+
     private boolean hasVisualWidth;
     private float visualWidth;
     public void setVisualWidth(float width) {

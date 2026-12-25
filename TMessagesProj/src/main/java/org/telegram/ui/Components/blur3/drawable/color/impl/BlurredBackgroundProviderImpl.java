@@ -227,14 +227,14 @@ public class BlurredBackgroundProviderImpl {
                 }
             }
                 .setBackgroundColor((r, isDark) -> {
-                    if (!checkBlurEnabled(resourcesProvider)) {
-                        return ColorUtils.setAlphaComponent(Theme.getColor(isDark ?
-                            Theme.key_actionBarDefault : Theme.key_chat_topPanelBackground, r), 255);
+                    final int colorBg = Theme.getColor(isDark && (!checkBlurEnabled(resourcesProvider) && !org.telegram.messenger.FreshGramConfig.chatBarsTransparent.get()) ?
+                            Theme.key_actionBarDefault : Theme.key_chat_topPanelBackground, r);
+                    if (!org.telegram.messenger.FreshGramConfig.chatBarsTransparent.get()) {
+                        return ColorUtils.setAlphaComponent(colorBg, 255);
                     }
 
-                    final float alpha = LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) ? 0.85f : 0.76f;
-                    final int colorBg = Theme.getColor(Theme.key_chat_topPanelBackground, r);
-                    return Theme.multAlpha(colorBg, alpha);
+                    final float alpha = org.telegram.messenger.FreshGramConfig.chatBarsOpacity.get() / 100f;
+                    return Theme.multAlpha(ColorUtils.setAlphaComponent(colorBg, 255), alpha);
                 })
                 .setStrokeColorTop(0xFFFFFFFF, 0x20FFFFFF)
                 .setStrokeColorBottom(0xFFFFFFFF, 0x14FFFFFF)

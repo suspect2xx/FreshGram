@@ -4449,6 +4449,21 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         return playlist;
     }
 
+    public boolean movePlaylistItem(int from, int to) {
+        if (SharedConfig.shuffleMusic || from == to || from < 0 || to < 0 || from >= playlist.size() || to >= playlist.size()) {
+            return false;
+        }
+        MessageObject current = currentPlaylistNum >= 0 && currentPlaylistNum < playlist.size() ? playlist.get(currentPlaylistNum) : null;
+        playlist.add(to, playlist.remove(from));
+        if (current != null) {
+            int index = playlist.indexOf(current);
+            if (index >= 0) {
+                currentPlaylistNum = index;
+            }
+        }
+        return true;
+    }
+
     public MessagesController.SavedMusicList getMusicList() {
         return currentSavedMusicList;
     }

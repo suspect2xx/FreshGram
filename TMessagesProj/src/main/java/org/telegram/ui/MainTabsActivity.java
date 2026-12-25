@@ -404,6 +404,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 final int position = indexToPosition(index); // News moves Chats: the position is the one now
 
                 if (viewPager.getCurrentPosition() == position) {
+                    if (index == INDEX_PROFILE && org.telegram.messenger.FreshGramConfig.bottomBarQuickAccountSwitch.get()) {
+                        switchToNextAccountOrOpenSelector(tabs[INDEX_PROFILE]);
+                        return;
+                    }
                     final BaseFragment fragment = getCurrentVisibleFragment();
                     if (fragment instanceof MainTabsActivity.TabFragmentDelegate) {
                         ((MainTabsActivity.TabFragmentDelegate) fragment).onParentScrollToTop();
@@ -437,6 +441,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsViewBackground.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
         tabsViewBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
         tabsView.setBackground(tabsViewBackground);
+        applyBottomBarCustomization();
 
         BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
         iBlur3FactoryFade.setSourceRootView(viewPositionWatcher, contentView);
@@ -1101,7 +1106,107 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
     }
 
+    private void switchToNextAccountOrOpenSelector(View button) {
+        final ArrayList<Integer> accountNumbers = new ArrayList<>();
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (UserConfig.getInstance(a).isClientActivated()) {
+                accountNumbers.add(a);
+            }
+        }
+        if (accountNumbers.size() <= 1 || LaunchActivity.instance == null) {
+            openAccountSelector(button);
+            return;
+        }
+        Collections.sort(accountNumbers, (o1, o2) -> Long.compare(UserConfig.getInstance(o1).loginTime, UserConfig.getInstance(o2).loginTime));
+        int currentIndex = accountNumbers.indexOf(currentAccount);
+        int nextAccount = accountNumbers.get((currentIndex + 1) % accountNumbers.size());
+        LaunchActivity.instance.switchToAccount(nextAccount, true);
+    }
+
+    private int[] parseBottomBarTabOrder() {
+        String raw = org.telegram.messenger.FreshGramConfig.bottomBarTabOrder.get();
+        int[] defaults = new int[]{0, 1, 2, 3};
+        if (raw == null || raw.isEmpty()) {
+            return defaults;
+        }
+        String[] parts = raw.split(",");
+        if (parts.length != 4) {
+            return defaults;
+        }
+        int[] parsed = new int[4];
+        boolean[] seen = new boolean[4];
+        for (int i = 0; i < 4; i++) {
+            try {
+                int v = Integer.parseInt(parts[i].trim());
+                if (v < 0 || v >= 4 || seen[v]) {
+                    return defaults;
+                }
+                seen[v] = true;
+                parsed[i] = v;
+            } catch (NumberFormatException e) {
+                return defaults;
+            }
+        }
+        return parsed;
+    }
+
+    private ArrayList<Integer> getOrderedTabIndices() {
+        int[] slotOrder = parseBottomBarTabOrder();
+        ArrayList<Integer> ordered = new ArrayList<>(6);
+        for (int slot : slotOrder) {
+            switch (slot) {
+                case 0:
+                    ordered.add(INDEX_CHATS);
+                    break;
+                case 1:
+                    ordered.add(INDEX_NEWS);
+                    ordered.add(INDEX_CONTACTS);
+                    break;
+                case 2:
+                    ordered.add(INDEX_SETTINGS);
+                    ordered.add(INDEX_CALLS);
+                    break;
+                case 3:
+                    ordered.add(INDEX_PROFILE);
+                    break;
+            }
+        }
+        return ordered;
+    }
+
     private void applyBottomBarCustomization() {
+        if (tabs != null) {
+            final boolean hideLabels = org.telegram.messenger.FreshGramConfig.bottomBarHideLabels.get();
+            for (GlassTabView tab : tabs) {
+                if (tab != null) {
+                    tab.setHideLabel(hideLabels);
+                }
+            }
+        }
+        if (tabsView != null && tabs != null) {
+            ArrayList<Integer> desiredOrder = getOrderedTabIndices();
+            boolean orderChanged = tabsView.getChildCount() != desiredOrder.size();
+            if (!orderChanged) {
+                for (int i = 0; i < desiredOrder.size(); i++) {
+                    if (tabsView.getChildAt(i) != tabs[desiredOrder.get(i)]) {
+                        orderChanged = true;
+                        break;
+                    }
+                }
+            }
+            if (orderChanged) {
+                for (GlassTabView tab : tabs) {
+                    if (tab != null) {
+                        tabsView.removeView(tab);
+                    }
+                }
+                for (int index : desiredOrder) {
+                    tabsView.addView(tabs[index]);
+                    tabsView.setViewVisible(tabs[index], true, false);
+                }
+            }
+            checkUi_optionalTabsVisible(false);
+        }
         if (tabsView != null) {
             if (org.telegram.messenger.FreshGramConfig.bottomBarTransparent.get()) {
                 tabsView.setBackground(tabsViewBackground);
@@ -1192,11 +1297,39 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private void checkUi_optionalTabsVisible(boolean animated) {
-        if (tabsView != null) {
-            tabsView.setViewVisible(tabs[INDEX_NEWS], newsTabShown, animated);
-            tabsView.setViewVisible(tabs[INDEX_CONTACTS], !newsTabShown, animated);
-            tabsView.setViewVisible(tabs[INDEX_SETTINGS], !callsTabShown, animated);
-            tabsView.setViewVisible(tabs[INDEX_CALLS], callsTabShown, animated);
+        if (tabsView != null && tabs != null) {
+            final boolean showAll = org.telegram.messenger.FreshGramConfig.bottomBarShowAllTabs.get();
+            boolean showChats;
+            boolean showNews;
+            boolean showContacts;
+            boolean showSettings;
+            boolean showCalls;
+            boolean showProfile;
+            if (showAll) {
+                showChats = true;
+                showNews = newsTabShown;
+                showContacts = !newsTabShown;
+                showSettings = !callsTabShown;
+                showCalls = callsTabShown;
+                showProfile = true;
+            } else {
+                showChats = org.telegram.messenger.FreshGramConfig.bottomBarShowChats.get();
+                boolean contactsEnabled = org.telegram.messenger.FreshGramConfig.bottomBarShowContacts.get();
+                showNews = newsTabShown && contactsEnabled;
+                showContacts = !newsTabShown && contactsEnabled;
+                showSettings = org.telegram.messenger.FreshGramConfig.bottomBarShowSettings.get();
+                showCalls = org.telegram.messenger.FreshGramConfig.bottomBarShowCalls.get();
+                showProfile = org.telegram.messenger.FreshGramConfig.bottomBarShowProfile.get();
+                if (!showChats && !showNews && !showContacts && !showSettings && !showCalls && !showProfile) {
+                    showChats = true;
+                }
+            }
+            tabsView.setViewVisible(tabs[INDEX_CHATS], showChats, animated);
+            tabsView.setViewVisible(tabs[INDEX_NEWS], showNews, animated);
+            tabsView.setViewVisible(tabs[INDEX_CONTACTS], showContacts, animated);
+            tabsView.setViewVisible(tabs[INDEX_SETTINGS], showSettings, animated);
+            tabsView.setViewVisible(tabs[INDEX_CALLS], showCalls, animated);
+            tabsView.setViewVisible(tabs[INDEX_PROFILE], showProfile, animated);
         }
     }
 

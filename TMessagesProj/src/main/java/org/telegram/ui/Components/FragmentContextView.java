@@ -768,9 +768,9 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                     if (messageObject.isMusic()) {
                         final Activity activity = AndroidUtilities.findActivity(getContext());
                         if (activity instanceof LaunchActivity) {
-                            new AudioPlayerAlert(activity, resourcesProvider).show();
+                            app.exteraless.player.Md3Player.create(activity, resourcesProvider).show();
                         } else if (AndroidUtilities.isContextSafe(LaunchActivity.instance)) {
-                            new AudioPlayerAlert(LaunchActivity.instance, resourcesProvider).show();
+                            app.exteraless.player.Md3Player.create(LaunchActivity.instance, resourcesProvider).show();
                         }
                     } else {
                         long dialogId = 0;
@@ -1008,6 +1008,9 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
 
     public void updateColors() {
         capsuleBlobDrawable.updateColors();  // final field, initialized before the constructor body
+        if (currentStyle == STYLE_AUDIO_PLAYER && frameLayout != null) {
+            frameLayout.setBackgroundColor(org.telegram.messenger.FreshGramConfig.opaqueMiniPlayer.get() ? getThemedColor(Theme.key_inappPlayerBackground) : 0);
+        }
         float currentPlaybackSpeed = MediaController.getInstance().getPlaybackSpeed(isMusic);
         final int color = getThemedColor(!equals(currentPlaybackSpeed, 1.0f) ? Theme.key_featuredStickers_addButtonPressed : Theme.key_inappPlayerClose);
         if (speedIcon != null) {
@@ -1266,7 +1269,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             titleTextView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36, Gravity.LEFT | Gravity.TOP, 35, 0, (isSideMenued ? 64 : 0) + 36, 0));
         } else if (style == STYLE_AUDIO_PLAYER || style == STYLE_LIVE_LOCATION) {
             selector.setBackground(Theme.getSelectorDrawable(false));
-            frameLayout.setBackgroundColor(0);
+            frameLayout.setBackgroundColor((style == STYLE_AUDIO_PLAYER && org.telegram.messenger.FreshGramConfig.opaqueMiniPlayer.get()) ? getThemedColor(Theme.key_inappPlayerBackground) : 0);
             frameLayout.setTag(Theme.key_inappPlayerBackground);
 
             subtitleTextView.setVisibility(GONE);

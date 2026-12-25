@@ -50,6 +50,10 @@ public class FreshGramAppearanceActivity extends FreshGramBasePreferencesActivit
     private static final int ITEM_GLASS_OUTLINE = 26;
     private static final int ITEM_GLASS_MESSAGE_MENU = 27;
     private static final int ITEM_HEADER_BLUR = 28;
+    private static final int ITEM_CHAT_BARS_LIQUID_GLASS = 29;
+    private static final int ITEM_CHAT_BARS_TRANSPARENT = 30;
+    private static final int ITEM_CHAT_BARS_SCALE = 31;
+    private static final int ITEM_CHAT_BARS_OPACITY = 32;
 
     @Override
     public void onFragmentDestroy() {
@@ -174,6 +178,40 @@ public class FreshGramAppearanceActivity extends FreshGramBasePreferencesActivit
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             items.add(buttonItem(ITEM_HEADER_BLUR, getString(R.string.HeaderBlurStyle), headerBlurOptions[FreshGramConfig.getHeaderBlurStyle().ordinal()]));
         }
+        items.add(UItem.asShadow(null));
+
+        items.add(UItem.asHeader(getString(R.string.ChatBarsSection)));
+        final UItem chatLiquidGlass = switchItem(ITEM_CHAT_BARS_LIQUID_GLASS, R.string.ChatBarsLiquidGlass, FreshGramConfig.chatBarsLiquidGlass.get());
+        chatLiquidGlass.subtext = getString(R.string.ChatBarsLiquidGlassInfo);
+        items.add(chatLiquidGlass);
+
+        final UItem chatTransparent = switchItem(ITEM_CHAT_BARS_TRANSPARENT, R.string.ChatBarsTransparent, FreshGramConfig.chatBarsTransparent.get());
+        chatTransparent.subtext = getString(R.string.ChatBarsTransparentInfo);
+        items.add(chatTransparent);
+
+        if (FreshGramConfig.chatBarsTransparent.get()) {
+            final UItem chatOpacity = UItem.asIntSlideView(10, 5,
+                    FreshGramConfig.chatBarsOpacity.get(), 100,
+                    value -> value + "%",
+                    value -> {
+                        FreshGramConfig.chatBarsOpacity.set(value);
+                        needsRebuild = true;
+                    });
+            chatOpacity.id = ITEM_CHAT_BARS_OPACITY;
+            chatOpacity.text = getString(R.string.ChatBarsOpacity);
+            items.add(chatOpacity);
+        }
+
+        final UItem chatScale = UItem.asIntSlideView(80, 5,
+                FreshGramConfig.chatBarsScale.get(), 120,
+                value -> value + "%",
+                value -> {
+                    FreshGramConfig.chatBarsScale.set(value);
+                    needsRebuild = true;
+                });
+        chatScale.id = ITEM_CHAT_BARS_SCALE;
+        chatScale.text = getString(R.string.ChatBarsScale);
+        items.add(chatScale);
         items.add(UItem.asShadow(null));
     }
 
@@ -348,6 +386,14 @@ public class FreshGramAppearanceActivity extends FreshGramBasePreferencesActivit
                     FreshGramConfig.headerBlurStyle.set(index);
                     refresh();
                 });
+                break;
+            case ITEM_CHAT_BARS_LIQUID_GLASS:
+                FreshGramConfig.chatBarsLiquidGlass.set(!FreshGramConfig.chatBarsLiquidGlass.get());
+                refresh();
+                break;
+            case ITEM_CHAT_BARS_TRANSPARENT:
+                FreshGramConfig.chatBarsTransparent.set(!FreshGramConfig.chatBarsTransparent.get());
+                refresh();
                 break;
             default:
                 break;

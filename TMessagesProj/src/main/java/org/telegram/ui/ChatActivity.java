@@ -2584,7 +2584,7 @@ public class ChatActivity extends BaseFragment implements
                 glassBackgroundSourceRenderNode != null ? glassBackgroundSourceRenderNode : glassBackgroundSourceFrostedRenderNode,
                 glassBackgroundSourceFrostedRenderNode);
             final BlurredBackgroundDrawableViewFactory menuFactory = new BlurredBackgroundDrawableViewFactory(menuSource);
-            menuFactory.setLiquidGlassEffectAllowed(true);
+            menuFactory.setLiquidGlassEffectAllowed(org.telegram.messenger.FreshGramConfig.chatBarsLiquidGlass.get());
             menuFactory.setGlassEngine(getGlassEngine());
             menuFactory.setSourceRootView(viewPositionWatcher, parentView);
             menuFactory.setLinkedViewsRef(glassAttachedViews);
@@ -2612,14 +2612,14 @@ public class ChatActivity extends BaseFragment implements
             glassBackgroundSourceFrostedRenderNode.setUnderSource(navbarContentSourceWallpaper);
 
             glassBackgroundDrawableFactoryFrosted = new BlurredBackgroundDrawableViewFactory(glassBackgroundSourceFrostedRenderNode);
-            glassBackgroundDrawableFactoryFrosted.setLiquidGlassEffectAllowed(true);
+            glassBackgroundDrawableFactoryFrosted.setLiquidGlassEffectAllowed(org.telegram.messenger.FreshGramConfig.chatBarsLiquidGlass.get());
 
             if (LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS)) {
                 glassBackgroundSourceRenderNode = new GlassSourceRenderNode(navbarContentSourceWallpaper);
                 glassBackgroundSourceRenderNode.setScrollableNoiseSuppressor(scrollableViewNoiseSuppressor, DownscaleScrollableNoiseSuppressor.DRAW_GLASS);
                 glassBackgroundSourceRenderNode.setUnderSource(navbarContentSourceWallpaper);
                 glassBackgroundDrawableFactory = new BlurredBackgroundDrawableViewFactory(glassBackgroundSourceRenderNode);
-                glassBackgroundDrawableFactory.setLiquidGlassEffectAllowed(true);
+                glassBackgroundDrawableFactory.setLiquidGlassEffectAllowed(org.telegram.messenger.FreshGramConfig.chatBarsLiquidGlass.get());
             } else {
                 glassBackgroundSourceRenderNode = null;
                 glassBackgroundDrawableFactory = glassBackgroundDrawableFactoryFrosted;
@@ -2631,8 +2631,14 @@ public class ChatActivity extends BaseFragment implements
             glassBackgroundSourceRenderNode = null;
             glassBackgroundSourceFrostedRenderNode = null;
 
-            glassBackgroundDrawableFactory = new BlurredBackgroundDrawableViewFactory(navbarContentSourceWallpaper);
-            glassBackgroundDrawableFactoryFrosted = new BlurredBackgroundDrawableViewFactory(navbarContentSourceWallpaper);
+            if (org.telegram.messenger.FreshGramConfig.chatBarsTransparent.get()) {
+                final org.telegram.utils.glass.source.GlassSourceColor transparentSource = new org.telegram.utils.glass.source.GlassSourceColor();
+                glassBackgroundDrawableFactory = new BlurredBackgroundDrawableViewFactory(transparentSource);
+                glassBackgroundDrawableFactoryFrosted = new BlurredBackgroundDrawableViewFactory(transparentSource);
+            } else {
+                glassBackgroundDrawableFactory = new BlurredBackgroundDrawableViewFactory(navbarContentSourceWallpaper);
+                glassBackgroundDrawableFactoryFrosted = new BlurredBackgroundDrawableViewFactory(navbarContentSourceWallpaper);
+            }
         }
         navbarContentDrawableFactory = new BlurredBackgroundDrawableViewFactory(navbarContentSourceWallpaper);
         navbarContentDrawableFactory.setLinkedViewsRef(glassAttachedViews);
@@ -3662,15 +3668,12 @@ public class ChatActivity extends BaseFragment implements
         blurredBackgroundColorProvider = new BlurredBackgroundColorProviderThemed(themeDelegate, Theme.key_chat_messagePanelBackground) {
             @Override
             public int getBackgroundColor() {
-                if (!BlurredBackgroundProviderImpl.checkBlurEnabled(currentAccount, themeDelegate)) {
+                if (!org.telegram.messenger.FreshGramConfig.chatBarsTransparent.get()) {
                     return ColorUtils.setAlphaComponent(getThemedColor(Theme.key_chat_messagePanelBackground), 255);
                 }
 
-                final boolean isThemeLight = themeDelegate != null && !themeDelegate.isDark();
-                if (isThemeLight) {
-                    return ColorUtils.setAlphaComponent(super.getBackgroundColor(), 216);
-                }
-                return super.getBackgroundColor();
+                final float alpha = org.telegram.messenger.FreshGramConfig.chatBarsOpacity.get() / 100f;
+                return Theme.multAlpha(ColorUtils.setAlphaComponent(super.getBackgroundColor(), 255), alpha);
             }
 
             @Override
@@ -4679,13 +4682,34 @@ public class ChatActivity extends BaseFragment implements
         chatInputViewsContainer = new ChatInputViewsContainer(context);
         chatInputViewsContainer.setClipChildren(false);
         chatInputViewsContainer.setWindowInsetsProvider(windowInsetsStateHolder);
-        chatInputViewsContainer.setInputIslandBubbleDrawable(
-            glassBackgroundDrawableFactory.create(chatInputViewsContainer, blurredBackgroundColorProvider));
+        if (org.telegram.messenger.FreshGramConfig.chatBarsTransparent.get()) {
+            chatInputViewsContainer.setInputIslandBubbleDrawable(
+                glassBackgroundDrawableFactory.create(chatInputViewsContainer, blurredBackgroundColorProvider));
+        } else {
+            chatInputViewsContainer.setInputIslandBubbleDrawable(
+                navbarContentDrawableFactory.create(chatInputViewsContainer, new org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProviderThemed(themeDelegate, Theme.key_chat_messagePanelBackground)));
+        }
         chatInputViewsContainer.setUnderKeyboardBackgroundDrawable(
             glassBackgroundDrawableFactoryFrosted.create(chatInputViewsContainer, blurredBackgroundColorProvider));
 
-
         chatInputBubbleContainer = chatInputViewsContainer.getInputIslandBubbleContainer();
+        final float chatBarScale = org.telegram.messenger.FreshGramConfig.chatBarsScale.get() / 100f;
+        if (Math.abs(chatBarScale - 1f) > 0.005f) {
+            if (actionBar != null) {
+                if (actionBar.getBackButton() != null) {
+                    actionBar.getBackButton().setScaleX(chatBarScale);
+                    actionBar.getBackButton().setScaleY(chatBarScale);
+                }
+                if (actionBar.menu != null) {
+                    actionBar.menu.setScaleX(chatBarScale);
+                    actionBar.menu.setScaleY(chatBarScale);
+                }
+            }
+            if (chatInputBubbleContainer != null) {
+                chatInputBubbleContainer.setScaleX(chatBarScale);
+                chatInputBubbleContainer.setScaleY(chatBarScale);
+            }
+        }
         chatInputBubbleContainer.setClipChildren(false);
         enterViewGestureExclusionActive = false;
         enterViewGestureExclusionRect.setEmpty();
@@ -7343,6 +7367,13 @@ public class ChatActivity extends BaseFragment implements
         // contentView.addView(topButtonsLayout, LayoutHelper.createFrame(57, 300, Gravity.RIGHT | Gravity.TOP));
 
         sideControlsButtonsLayout = new ChatActivitySideControlsButtonsLayout(context, resourceProvider, blurredBackgroundButtonsColorProvider, glassBackgroundDrawableFactory);
+        final float sideBarScale = org.telegram.messenger.FreshGramConfig.chatBarsScale.get() / 100f;
+        if (Math.abs(sideBarScale - 1f) > 0.005f) {
+            sideControlsButtonsLayout.setScaleX(sideBarScale);
+            sideControlsButtonsLayout.setScaleY(sideBarScale);
+            sideControlsButtonsLayout.setPivotX(dp(57));
+            sideControlsButtonsLayout.setPivotY(dp(300));
+        }
         sideControlsButtonsLayout.setOnClickListener(this::onSideControlButtonOnClick);
         sideControlsButtonsLayout.setOnLongClickListener(this::onSideControlButtonOnLongClick);
         {
@@ -38395,7 +38426,7 @@ public class ChatActivity extends BaseFragment implements
                     cell.resetPressedLink(-1);
                 }
                 if (!messageObject.isVoice()) {
-                    showDialog(new AudioPlayerAlert(getContext(), themeDelegate));
+                    showDialog(app.exteraless.player.Md3Player.create(getContext(), themeDelegate));
                 }
             } else if (str.startsWith("tonaddress:")) {
                 didPressTonAddress(cell, url, str.substring(11));

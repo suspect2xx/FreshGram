@@ -90,6 +90,25 @@ public final class FreshGramConfig {
     public static final Prefs.BoolPref bottomBarSnow = new Prefs.BoolPref("bottomBarSnow", false);
     public static final Prefs.IntPref bottomBarSnowSpeed = new Prefs.IntPref("bottomBarSnowSpeed", 50);
     public static final Prefs.IntPref bottomBarSnowDensity = new Prefs.IntPref("bottomBarSnowDensity", 50);
+    public static final Prefs.BoolPref bottomBarHideLabels = new Prefs.BoolPref("bottomBarHideLabels", false);
+    public static final Prefs.BoolPref bottomBarQuickAccountSwitch = new Prefs.BoolPref("bottomBarQuickAccountSwitch", false);
+    public static final Prefs.StringPref bottomBarTabOrder = new Prefs.StringPref("bottomBarTabOrder", "0,1,2,3");
+    public static final Prefs.BoolPref bottomBarShowAllTabs = new Prefs.BoolPref("bottomBarShowAllTabs", true);
+    public static final Prefs.BoolPref bottomBarShowChats = new Prefs.BoolPref("bottomBarShowChats", true);
+    public static final Prefs.BoolPref bottomBarShowContacts = new Prefs.BoolPref("bottomBarShowContacts", true);
+    public static final Prefs.BoolPref bottomBarShowSettings = new Prefs.BoolPref("bottomBarShowSettings", true);
+    public static final Prefs.BoolPref bottomBarShowCalls = new Prefs.BoolPref("bottomBarShowCalls", false);
+    public static final Prefs.BoolPref bottomBarShowProfile = new Prefs.BoolPref("bottomBarShowProfile", true);
+
+    // FreshGram: player
+    public static final Prefs.BoolPref md3Player = new Prefs.BoolPref("md3Player", true);
+    public static final Prefs.BoolPref opaqueMiniPlayer = new Prefs.BoolPref("opaqueMiniPlayer", true);
+
+    // FreshGram: chat bars & buttons
+    public static final Prefs.BoolPref chatBarsLiquidGlass = new Prefs.BoolPref("chatBarsLiquidGlass", true);
+    public static final Prefs.BoolPref chatBarsTransparent = new Prefs.BoolPref("chatBarsTransparent", true);
+    public static final Prefs.IntPref chatBarsOpacity = new Prefs.IntPref("chatBarsOpacity", 55);
+    public static final Prefs.IntPref chatBarsScale = new Prefs.IntPref("chatBarsScale", 100);
 
     // FreshGram: chats & confirmations
     public static final Prefs.BoolPref confirmCall = new Prefs.BoolPref("confirmCall", false);
